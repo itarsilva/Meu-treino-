@@ -622,3 +622,7 @@ body.has-livebar { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)
 .lb-text b { font-family: var(--display); font-size: 21px; font-weight: 800; letter-spacing: .01em; }
 .lb-text small { font-size: 13px; font-weight: 600; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.has-livebar .rest { bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
+
+/* pílula do descanso: últimos 5 segundos em âmbar */
+.rest.ending .rest-text strong { color: var(--yellow); }
+.rest.ending .rest-bar { stroke: var(--yellow); }

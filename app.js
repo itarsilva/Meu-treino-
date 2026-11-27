@@ -1624,7 +1624,7 @@ function startTimer() {
   timerTotal = REST_SECONDS * 1000;
   timerEnd = Date.now() + timerTotal;
   $bigNext.textContent = nextSetLabel();
-  showRest(true);
+  showRest(false); // só a pílula; tocar nela abre a tela cheia
   clearInterval(timerId);
   timerId = setInterval(tickTimer, 250);
   tickTimer();
@@ -1639,6 +1639,7 @@ function tickTimer() {
   $bigValue.textContent = left >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : String(left);
   $bigBar.style.strokeDashoffset = (BIG_LEN * (1 - leftMs / timerTotal)).toFixed(2);
   $big.classList.toggle('ending', left <= 5 && left > 0);
+  $timer.classList.toggle('ending', left <= 5 && left > 0);
   if (left === 0) {
     Feedback.vibrate([250, 120, 250]);
     Feedback.beep(3);
