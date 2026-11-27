@@ -718,8 +718,8 @@ function viewLive() {
         ${ex.sets.map((s, si) => `
           <div class="set-row ${s.done ? 'done' : ''}">
             <span class="n">${si + 1}</span>
-            <input inputmode="decimal" value="${esc(s.kg)}" placeholder="–" aria-label="Carga série ${si + 1}" data-ei="${ei}" data-si="${si}" data-k="kg">
-            <input inputmode="numeric" value="${esc(s.reps)}" placeholder="${esc(ex.target ? ex.target.reps : '–')}" aria-label="Repetições série ${si + 1}" data-ei="${ei}" data-si="${si}" data-k="reps">
+            ${pickKg(s.kg, ei, si)}
+            ${pickReps(s.reps, ei, si, ex)}
             <button class="check ${s.done ? 'on' : ''}" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="Concluir série ${si + 1}" aria-pressed="${s.done}">${ICON.check}</button>
           </div>`).join('')}
         <div class="set-actions">
@@ -745,6 +745,35 @@ function viewLive() {
 }
 
 /** Próxima série a fazer: do exercício aberto, senão do primeiro que falta. */
+/* ---------- Caixas de seleção de peso e repetições (roleta nativa no iPhone) ---------- */
+const KG_STEPS = (() => {
+  const v = [];
+  for (let k = 1; k <= 40; k += 1) v.push(k);
+  for (let k = 42.5; k <= 300; k += 2.5) v.push(k);
+  return v;
+})();
+const fmtKg = (k) => String(k).replace('.', ',');
+
+function options(values, current, fmt, emptyLabel) {
+  const cur = String(current ?? '').trim() === '' ? '' : num(current);
+  const list = cur !== '' && !values.includes(cur) ? [...values, cur].sort((a, b) => a - b) : values;
+  return `<option value="" ${cur === '' ? 'selected' : ''}>${esc(emptyLabel)}</option>` +
+    list.map((v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${fmt(v)}</option>`).join('');
+}
+
+function pickKg(kg, ei, si) {
+  return `<select class="pick" required aria-label="Carga série ${si + 1} em kg" data-ei="${ei}" data-si="${si}" data-k="kg">${options(KG_STEPS, kg, fmtKg, '– kg')}</select>`;
+}
+
+function pickReps(reps, ei, si, ex) {
+  const secs = /segundo/i.test(ex.name);
+  const values = [];
+  if (secs) for (let r = 5; r <= 120; r += 5) values.push(r);
+  else for (let r = 1; r <= 60; r += 1) values.push(r);
+  const empty = ex.target ? ex.target.reps : '–';
+  return `<select class="pick" required aria-label="${secs ? 'Segundos' : 'Repetições'} série ${si + 1}" data-ei="${ei}" data-si="${si}" data-k="reps">${options(values, reps, String, empty)}</select>`;
+}
+
 function nextSet(cur) {
   const order = cur.exercises.map((e, i) => i);
   const openI = cur.exercises.findIndex((e, i) => isOpen(cur, i) && e.sets.some((x) => !x.done));
@@ -1712,7 +1741,7 @@ document.addEventListener('keydown', (e) => {
 // Edição de campos: salva sem redesenhar (para não perder o foco do teclado).
 document.addEventListener('input', (e) => {
   const t = e.target;
-  if (t.dataset.k && t.dataset.ei !== undefined) {
+  if (t.dataset.k && t.dataset.ei !== undefined && t.tagName !== 'SELECT') {
     state.current.exercises[+t.dataset.ei].sets[+t.dataset.si][t.dataset.k] = t.value;
     save();
   } else if (t.dataset.field === 'name' && state.current) {
@@ -1733,6 +1762,18 @@ document.addEventListener('input', (e) => {
 
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.tagName === 'SELECT' && t.dataset.k && t.dataset.ei !== undefined && state.current) {
+    const sets = state.current.exercises[+t.dataset.ei]?.sets || [];
+    const si = +t.dataset.si, k = t.dataset.k, set = sets[si];
+    if (!set || set[k] === t.value) return;
+    set[k] = t.value;
+    // as próximas séries ainda vazias do mesmo exercício herdam o valor escolhido
+    for (let j = si + 1; j < sets.length; j++) {
+      if (!sets[j].done && String(sets[j][k]).trim() === '') sets[j][k] = t.value;
+    }
+    save(); render();
+    return;
+  }
   if (t.dataset.pref) {
     state.prefs = { haptics: true, sound: true, ...state.prefs, [t.dataset.pref]: t.checked };
     save();

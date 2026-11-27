@@ -626,3 +626,17 @@ body.has-livebar .rest { bottom: calc(136px + env(safe-area-inset-bottom, 0px));
 /* pílula do descanso: últimos 5 segundos em âmbar */
 .rest.ending .rest-text strong { color: var(--yellow); }
 .rest.ending .rest-bar { stroke: var(--yellow); }
+
+/* ---------- Caixas de seleção de kg e reps ---------- */
+.set-row .pick {
+  -webkit-appearance: none; appearance: none; width: 100%; min-height: 46px;
+  background: var(--surface-2); color: var(--text); border: 0; border-radius: 10px;
+  font-family: var(--display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;
+  text-align: center; text-align-last: center; padding: 8px 22px 8px 8px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.set-row .pick:invalid, .set-row .pick option[value=""] { color: var(--muted); }
+.set-row.done .pick { color: var(--accent); background-color: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); }
+.set-row .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

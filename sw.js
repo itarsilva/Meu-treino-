@@ -1,5 +1,5 @@
 // Service worker: deixa o app funcionando offline.
-const CACHE = 'meu-treino-v26';
+const CACHE = 'meu-treino-v27';
 const ASSETS = ['./', 'index.html', 'style.css', 'exercicios.js', 'app.js', 'manifest.json', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
