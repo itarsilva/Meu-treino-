@@ -544,3 +544,5 @@ body.resting { overflow: hidden; }
 .sync-warn { display: grid; gap: 6px; border: 1px solid color-mix(in srgb, var(--yellow) 45%, transparent); background: color-mix(in srgb, var(--yellow) 10%, var(--surface)); }
 .in-progress { border: 1px solid color-mix(in srgb, var(--yellow) 35%, transparent); }
 .in-progress .pill-btn { min-height: 40px; }
+
+.install { display: grid; gap: 6px; margin-top: 12px; border: 1px solid color-mix(in srgb, var(--ring-green) 35%, transparent); }

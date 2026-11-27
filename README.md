@@ -31,3 +31,10 @@ Os dados ficam salvos no aparelho e, quando aberto pelo link do Claude, também 
 
 - **Testar no computador:** rode `python3 -m http.server` nesta pasta e abra http://localhost:8000
 - **Usar no celular:** publique com o GitHub Pages (Settings → Pages → Deploy from branch) e abra o link no celular. No menu do navegador, escolha **"Adicionar à tela inicial"**.
+
+## Instalar no iPhone (app de verdade)
+
+1. Ative o GitHub Pages: Settings → Pages → Deploy from a branch → branch `claude/oi-xkjgu0`, pasta `/ (root)` → Save.
+2. Abra https://itarsilva.github.io/Meu-treino-/ no Safari.
+3. Compartilhar → Adicionar à Tela de Início.
+4. Para trazer seus treinos do link do Claude: lá, Rotinas → Dados → Exportar backup; no app instalado, Rotinas → Dados → Colar backup.

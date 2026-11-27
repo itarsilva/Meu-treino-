@@ -209,6 +209,10 @@ function save() {
 /* ---------- Conta: guarda os dados no banco do Claude (privado por pessoa) ----------
    Documentos em data/users/<id>/: "meta" (rotinas, metas, peso, treino em andamento)
    e um documento por mês com os treinos ("w-2026-11"). O navegador fica como cópia local. */
+/** Aberto como app instalado (tela de início) ou no navegador, fora do Claude? */
+const IS_STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+
 const Cloud = (() => {
   let db = null, uid = null, ready = false, timer = null, chain = Promise.resolve();
   let status = 'local'; // local | syncing | cloud | error
@@ -302,6 +306,7 @@ const Cloud = (() => {
       const t = lastSaved ? new Date(lastSaved).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
       return `<p class="sync-ok" id="sync-banner">☁︎ Salvo na sua conta Claude${t ? ` · ${t}` : ''}</p>`;
     }
+    if (reason === 'no-claude') return `<p class="sync-ok muted" id="sync-banner">📱 Salvo neste celular · faça um backup de vez em quando em Rotinas → Dados</p>`;
     if (status === 'syncing' || reason === 'starting') return `<p class="sync-ok muted" id="sync-banner">Conectando à sua conta…</p>`;
     const why = REASONS[reason] || `Erro ao salvar na conta (${esc(reason)}).`;
     return `<div class="card sync-warn" id="sync-banner">
@@ -313,6 +318,7 @@ const Cloud = (() => {
     return status === 'cloud' ? '☁︎ Salvo na sua conta Claude. Seus treinos não se perdem se o celular apagar os dados.'
       : status === 'syncing' ? 'Salvando na sua conta…'
       : status === 'error' ? 'Não consegui salvar na conta agora. Seus dados estão neste aparelho e tento de novo sozinho.'
+      : reason === 'no-claude' ? '📱 Os dados ficam salvos neste celular. Exporte um backup de vez em quando e guarde numa nota.'
       : 'Salvo só neste aparelho. Exporte um backup de vez em quando para não perder nada.';
   }
 
@@ -529,6 +535,7 @@ function viewResumo() {
       <p class="quote-text">${esc(phraseOfDay())}</p>
     </div>
 
+    ${installCard()}
     ${weightRow()}
 
     <h2 class="section-title">Começar treino</h2>
@@ -617,6 +624,16 @@ function routineIcons() {
     if (key) used.add(key);
     return { r, key };
   });
+}
+
+function installCard() {
+  if (IS_STANDALONE || IN_CLAUDE || state.prefs?.hideInstall) return '';
+  return `
+    <div class="card install">
+      <p class="fold-title">Instale o Meu Treino 📲</p>
+      <p class="small muted">No Safari, toque em <strong>Compartilhar</strong> (o quadrado com a seta) e depois em <strong>Adicionar à Tela de Início</strong>. Ele abre em tela cheia, como um app.</p>
+      <button class="link-danger" style="color:var(--muted)" data-action="hide-install">Agora não</button>
+    </div>`;
 }
 
 function weightRow() {
@@ -1204,6 +1221,7 @@ const actions = {
     save(); render();
     if (ex.open) scrollToEx(+el.dataset.ei);
   },
+  'hide-install': () => { state.prefs = { ...state.prefs, hideInstall: true }; save(); render(); },
   'toggle-switch': () => { state.current.switchOpen = !state.current.switchOpen; save(); render(); },
   switch: (el) => {
     const r = state.routines.find((x) => x.id === el.dataset.id);
