@@ -142,12 +142,12 @@ function bestKg(name) {
   return best;
 }
 
-const ROUTINE_COLORS = ['var(--pink)', 'var(--green)', 'var(--cyan)', 'var(--yellow)'];
+const ROUTINE_COLORS = ['var(--accent)', 'var(--cyan)', 'var(--yellow)', 'var(--pink)'];
 
 /* ---------- Ícones (traço, estilo SF Symbols) ---------- */
 const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const ICON = {
-  summary: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/>'),
+  summary: svg('<path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z"/>'),
   history: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   trend: svg('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
   list: svg('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
@@ -497,11 +497,41 @@ function render() {
   ).join('');
   const views = { treino: viewTreino, historico: viewHistorico, progresso: viewProgresso, rotinas: viewRotinas };
   $view.innerHTML = views[tab]();
+  document.body.classList.toggle('has-livebar', tab === 'treino' && !!state.current);
   if (window.ExAnim) $view.querySelectorAll('canvas[data-icon]').forEach((c) => ExAnim.icon(c, c.dataset.icon));
 }
 
 function viewTreino() {
   return state.current ? viewLive() : viewResumo();
+}
+
+/** Semana em 7 dias (treinados em laranja) e barras de meta. */
+function weekCard(done, g) {
+  const start = startOfWeek();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const letters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  const trained = new Set(state.workouts.map((w) => { const d = new Date(w.date); d.setHours(0, 0, 0, 0); return d.getTime(); }));
+  const days = letters.map((l, i) => {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const cls = [trained.has(d.getTime()) ? 'done' : '', d.getTime() === today.getTime() ? 'today' : ''].join(' ');
+    return `<div class="wd ${cls}"><i>${d.getDate()}</i>${l}</div>`;
+  }).join('');
+  const bar = (label, v, goal, unit = '') => `
+    <div class="gb"><span class="lbl">${label}</span>
+      <span class="track"><span class="fill" style="width:${Math.min(100, Math.round((v / goal) * 100))}%"></span></span>
+      <span class="val">${v}<small>/${goal}${unit}</small></span></div>`;
+  return `
+    <div class="card week">
+      <div class="week-head">
+        <span class="eyebrow">Esta semana</span>
+        <span class="week-count">${done.workouts}<small>de ${g.workouts} treinos</small></span>
+      </div>
+      <div class="week-days" aria-label="Dias treinados nesta semana">${days}</div>
+      <div class="goal-bars">
+        ${bar('Minutos', done.minutes, g.minutes)}
+        ${bar('Séries', done.sets, g.sets)}
+      </div>
+    </div>`;
 }
 
 function viewResumo() {
@@ -516,18 +546,7 @@ function viewResumo() {
 
   return `
     ${header('Resumo')}
-    <div class="card rings-card">
-      ${rings([
-        { pct: done.workouts / g.workouts, color: 'var(--pink)' },
-        { pct: done.minutes / g.minutes, color: 'var(--ring-green)' },
-        { pct: done.sets / g.sets, color: 'var(--ring-cyan)' },
-      ])}
-      <div class="ring-legend">
-        <div><div class="label">Treinos</div><div class="value c-pink">${done.workouts}/${g.workouts}</div></div>
-        <div><div class="label">Minutos</div><div class="value c-green">${done.minutes}/${g.minutes}<small> MIN</small></div></div>
-        <div><div class="label">Séries</div><div class="value c-cyan">${done.sets}/${g.sets}</div></div>
-      </div>
-    </div>
+    ${weekCard(done, g)}
     <p class="tiny muted" style="margin:-4px 4px 0">Metas desta semana · ajuste em Rotinas</p>
 
     <div class="card quote">
@@ -718,10 +737,40 @@ function viewLive() {
     </div>
 
     <div class="spacer"></div>
+    ${liveBar(cur)}
     <button class="btn primary" data-action="finish">Finalizar treino</button>
     <button class="btn text" data-action="cancel">Descartar</button>
     ${switchCard(cur)}
   `;
+}
+
+/** Próxima série a fazer: do exercício aberto, senão do primeiro que falta. */
+function nextSet(cur) {
+  const order = cur.exercises.map((e, i) => i);
+  const openI = cur.exercises.findIndex((e, i) => isOpen(cur, i) && e.sets.some((x) => !x.done));
+  if (openI >= 0) order.unshift(openI);
+  for (const ei of order) {
+    const si = cur.exercises[ei].sets.findIndex((x) => !x.done);
+    if (si >= 0) return { ei, si };
+  }
+  return null;
+}
+
+/** Barra fixa embaixo: progresso, botão grande da próxima série e Finalizar. */
+function liveBar(cur) {
+  const total = cur.exercises.reduce((a, e) => a + e.sets.length, 0);
+  const done = doneSets(cur);
+  const n = nextSet(cur);
+  const ex = n && cur.exercises[n.ei];
+  return `
+    <div class="livebar" role="region" aria-label="Ações do treino">
+      <div class="lb-progress"><strong>${done}</strong><span>/${total}</span><small>séries</small></div>
+      ${n ? `<button class="lb-next" data-action="next-set">
+          <span class="lb-check">${ICON.check}</span>
+          <span class="lb-text"><b>Concluir série ${n.si + 1}</b><small>${esc(ex.name)}</small></span>
+        </button>`
+        : `<button class="lb-next" data-action="finish"><span class="lb-text"><b>Finalizar treino</b><small>Todas as séries feitas</small></span></button>`}
+    </div>`;
 }
 
 function staleCard(cur) {
@@ -1222,6 +1271,11 @@ const actions = {
     if (ex.open) scrollToEx(+el.dataset.ei);
   },
   'hide-install': () => { state.prefs = { ...state.prefs, hideInstall: true }; save(); render(); },
+  'next-set': () => {
+    const n = nextSet(state.current);
+    if (!n) return;
+    actions['toggle-set']({ dataset: { ei: String(n.ei), si: String(n.si) } });
+  },
   'toggle-switch': () => { state.current.switchOpen = !state.current.switchOpen; save(); render(); },
   switch: (el) => {
     const r = state.routines.find((x) => x.id === el.dataset.id);
@@ -1251,6 +1305,17 @@ const actions = {
     const ei = +el.dataset.ei;
     const set = cur.exercises[ei].sets[+el.dataset.si];
     set.done = !set.done;
+    if (set.done) {
+      // sem repetições digitadas: usa a meta (o menor número da faixa) ou a última vez; sem carga: a da última vez
+      const exx = cur.exercises[ei];
+      const prev = lastPerformance(exx.name);
+      const p = prev && (prev[+el.dataset.si] || prev[prev.length - 1]);
+      if (String(set.reps).trim() === '') {
+        const m = exx.target && String(exx.target.reps).match(/\d+/);
+        set.reps = m ? m[0] : p ? p.reps : '';
+      }
+      if (String(set.kg).trim() === '' && p) set.kg = p.kg;
+    }
     // exercício terminou: minimiza e abre o próximo que falta
     let nextOpen = -1;
     if (set.done && cur.exercises[ei].sets.every((x) => x.done)) {

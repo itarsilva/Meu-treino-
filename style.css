@@ -1,25 +1,28 @@
-/* Meu Treino — visual inspirado em apps de fitness do iOS (só modo escuro) */
+/* Meu Treino — identidade própria: grafite + laranja, tipografia de placar */
 :root {
-  /* Sempre no modo escuro, independente do tema do celular */
+  /* Identidade "academia": grafite, laranja de anilha e números de placar. Só modo escuro. */
   color-scheme: dark;
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --text: #ffffff;
-  --muted: #8e8e93;
-  --separator: #38383a;
-  --pink: #fa114f;
-  --green: #a6ff00;
-  --cyan: #1eeaef;
-  --yellow: #ffd60a;
-  --red: #ff453a;
-  --on-accent: #000000;
-  --ring-green: #a6ff00;
-  --ring-cyan: #1eeaef;
-  --tabbar: rgba(22, 22, 23, .82);
-  --scrim: rgba(0, 0, 0, .55);
-  --sheet: rgba(44, 44, 46, .92);
-  --radius: 18px;
+  --bg: #0d1014;
+  --surface: #161a20;
+  --surface-2: #20252d;
+  --text: #eef0f3;
+  --muted: #8a929e;
+  --separator: #2a3039;
+  --accent: #ff7a30;
+  --pink: #f2ede4;        /* giz: recordes e destaques neutros */
+  --green: #ff8a45;       /* texto em laranja */
+  --cyan: #8db6ff;        /* aço: descanso e informações */
+  --yellow: #ffc24b;      /* âmbar: metas e cronômetro */
+  --red: #ff5a4e;
+  --on-accent: #16100b;
+  --ring-green: #ff7a30;  /* cor principal (bonequinhos, barras, botões) */
+  --ring-cyan: #8db6ff;
+  --tabbar: rgba(13, 16, 20, .92);
+  --scrim: rgba(0, 0, 0, .6);
+  --sheet: rgba(32, 37, 45, .96);
+  --radius: 16px;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --body: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -28,7 +31,7 @@ html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font: 17px/1.4 var(--body);
   letter-spacing: -0.01em;
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
@@ -546,3 +549,76 @@ body.resting { overflow: hidden; }
 .in-progress .pill-btn { min-height: 40px; }
 
 .install { display: grid; gap: 6px; margin-top: 12px; border: 1px solid color-mix(in srgb, var(--ring-green) 35%, transparent); }
+
+/* ---------- Identidade: tipografia de placar ---------- */
+.large-title { font-family: var(--display); font-weight: 800; font-size: 42px; letter-spacing: -0.01em; line-height: 1; }
+.section-title { font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: 0; }
+.elapsed { font-family: var(--display); font-weight: 700; font-size: 76px; letter-spacing: 0; color: var(--text); }
+.live-stats .value, .metric .value, .rest-big-num, .wk-title, .week-count, .value-sm { font-family: var(--display); letter-spacing: 0; }
+.live-stats .value { font-size: 32px; font-weight: 700; }
+.metric .value { font-size: 34px; font-weight: 700; }
+.rest-big-num { font-weight: 800; }
+.eyebrow, .section-label { letter-spacing: .08em; }
+.card, .list, .metric { border: 1px solid var(--separator); }
+.btn.primary, .pill-btn.go { background: var(--accent); color: var(--on-accent); }
+.tabbar button.active { color: var(--accent); }
+.tabbar { border-top: 1px solid var(--separator); }
+
+/* ---------- Resumo: semana em dias + barras de meta ---------- */
+.week { display: grid; gap: 16px; }
+.week-head { display: flex; align-items: baseline; justify-content: space-between; }
+.week-count { font-size: 40px; font-weight: 800; line-height: 1; color: var(--text); }
+.week-count small { font-family: var(--body); font-size: 15px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.wd { display: grid; justify-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.wd i {
+  width: 100%; max-width: 40px; aspect-ratio: 1; border-radius: 10px;
+  background: var(--surface-2); display: grid; place-items: center; font-style: normal;
+  font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--muted);
+}
+.wd.done i { background: var(--accent); color: var(--on-accent); }
+.wd.today i { outline: 2px solid var(--text); outline-offset: 2px; }
+.wd.today { color: var(--text); }
+.goal-bars { display: grid; gap: 12px; }
+.gb { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; font-size: 14px; }
+.gb .lbl { color: var(--muted); font-weight: 600; }
+.gb .track { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.gb .fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.gb .val { font-family: var(--display); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+.gb .val small { color: var(--muted); font-size: 14px; }
+
+/* ---------- Cartões de treino ---------- */
+.wk-card { background: var(--surface); border: 1px solid var(--separator); border-radius: 18px; }
+.wk-card:active { border-color: var(--accent); }
+.wk-play { border-radius: 14px; width: 48px; height: 48px; background: var(--accent); }
+.wk-eyebrow { color: var(--accent); letter-spacing: .1em; }
+.wk-title { font-size: 28px; font-weight: 700; line-height: 1.05; }
+.wk-next { background: var(--text); color: var(--bg); }
+.demo-canvas { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.quote-text { font-family: var(--display); font-size: 26px; font-weight: 600; line-height: 1.15; letter-spacing: 0; }
+
+/* ---------- Barra fixa do treino (polegar) ---------- */
+body.has-livebar { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+.livebar {
+  position: fixed; z-index: 9; left: 0; right: 0;
+  bottom: calc(53px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
+  background: var(--tabbar); border-top: 1px solid var(--separator);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.lb-progress { display: grid; grid-template-columns: auto auto; align-items: baseline; line-height: 1; min-width: 58px; }
+.lb-progress strong { font-family: var(--display); font-size: 30px; font-weight: 800; }
+.lb-progress span { font-family: var(--display); font-size: 17px; color: var(--muted); font-weight: 700; }
+.lb-progress small { grid-column: 1 / -1; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+.lb-next {
+  flex: 1; min-width: 0; min-height: 58px; border: 0; border-radius: 14px;
+  background: var(--accent); color: var(--on-accent);
+  display: flex; align-items: center; gap: 12px; padding: 8px 14px; text-align: left;
+}
+.lb-check { width: 34px; height: 34px; flex: none; border-radius: 50%; background: rgba(0,0,0,.16); display: grid; place-items: center; }
+.lb-check svg { width: 20px; height: 20px; }
+.lb-text { display: grid; min-width: 0; line-height: 1.15; }
+.lb-text b { font-family: var(--display); font-size: 21px; font-weight: 800; letter-spacing: .01em; }
+.lb-text small { font-size: 13px; font-weight: 600; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.has-livebar .rest { bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
